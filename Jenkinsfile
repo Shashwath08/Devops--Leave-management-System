@@ -4,45 +4,51 @@ pipeline {
     environment {
         IMAGE_NAME = 'employee-leave-management'
         CONTAINER_NAME = 'leave-web'
+        DOCKER = 'C:\\Users\\shashwath R\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
+        COMPOSE = 'C:\\Users\\shashwath R\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe'
     }
 
     stages {
         stage('Checkout') {
             steps {
-                checkout scm
+                echo 'Source code checked out from GitHub.'
             }
         }
 
         stage('Install dependencies') {
             steps {
-                sh 'python3 -m venv .venv'
-                sh '. .venv/bin/activate && pip install -r requirements.txt'
+                bat 'python -m venv .venv'
+                bat '.venv\\Scripts\\python.exe -m pip install -r requirements.txt'
             }
         }
 
         stage('Run tests') {
             steps {
-                sh '. .venv/bin/activate && pytest -q'
+                bat '.venv\\Scripts\\python.exe -m pytest -q'
             }
         }
 
         stage('Build Docker image') {
             steps {
-                sh 'docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} .'
-                sh 'docker tag ${IMAGE_NAME}:${BUILD_NUMBER} ${IMAGE_NAME}:latest'
+                bat '"%DOCKER%" build -t %IMAGE_NAME%:%BUILD_NUMBER% .'
+                bat '"%DOCKER%" tag %IMAGE_NAME%:%BUILD_NUMBER% %IMAGE_NAME%:latest'
             }
         }
 
         stage('Deploy') {
             steps {
-                sh 'docker compose up -d --build db'
-                sh 'docker compose up -d --no-deps web'
+                bat '"%COMPOSE%" up -d db'
+                bat '"%COMPOSE%" up -d --no-deps --build web'
             }
         }
     }
 
     post {
-        success { echo 'CI/CD pipeline completed successfully.' }
-        failure { echo 'Pipeline failed. Check the stage logs.' }
+        success {
+            echo 'CI/CD pipeline completed successfully!'
+        }
+        failure {
+            echo 'Pipeline failed. Check the stage logs.'
+        }
     }
 }
