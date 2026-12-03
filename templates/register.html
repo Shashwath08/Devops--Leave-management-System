@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Create account · LeaveDesk{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">GET STARTED</p><h1>Create employee account</h1>
+  <form method="post">{{ form.hidden_tag() }}
+    <label>{{ form.name.label }}{{ form.name(class="input") }}</label>
+    <label>{{ form.email.label }}{{ form.email(class="input") }}</label>
+    <label>{{ form.password.label }}{{ form.password(class="input") }}</label>
+    <label>{{ form.confirm.label }}{{ form.confirm(class="input") }}</label>
+    {{ form.submit(class="button full") }}
+  </form>
+  <p class="muted center">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+</section>
+{% endblock %}

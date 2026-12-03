@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Apply for leave · LeaveDesk{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">NEW APPLICATION</p><h1>Apply for leave</h1>
+  <p class="muted">Fill in the details below. Your manager or administrator will review the request.</p>
+  <form method="post">{{ form.hidden_tag() }}
+    <label>{{ form.leave_type.label }}{{ form.leave_type(class="input") }}</label>
+    <div class="form-grid">
+      <label>{{ form.start_date.label }}{{ form.start_date(class="input") }}</label>
+      <label>{{ form.end_date.label }}{{ form.end_date(class="input") }}</label>
+    </div>
+    <label>{{ form.reason.label }}{{ form.reason(class="input", rows="5", placeholder="Briefly explain the reason for your leave...") }}</label>
+    {{ form.submit(class="button") }} <a class="button secondary" href="{{ url_for('dashboard') }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

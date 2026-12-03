@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Sign in · LeaveDesk{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">WELCOME BACK</p><h1>Sign in to LeaveDesk</h1>
+  <p class="muted">Manage leave requests in one place.</p>
+  <form method="post">{{ form.hidden_tag() }}
+    <label>{{ form.email.label }}{{ form.email(class="input", placeholder="you@company.com") }}</label>
+    <label>{{ form.password.label }}{{ form.password(class="input", placeholder="Your password") }}</label>
+    {{ form.submit(class="button full") }}
+  </form>
+  <p class="muted center">New employee? <a href="{{ url_for('register') }}">Create an account</a></p>
+</section>
+{% endblock %}

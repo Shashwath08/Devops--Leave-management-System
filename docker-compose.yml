@@ -1,0 +1,32 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: leave_db
+      MYSQL_USER: leave_user
+      MYSQL_PASSWORD: leave_pass
+      MYSQL_ROOT_PASSWORD: root_pass_change_me
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_pass_change_me"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: mysql+pymysql://leave_user:leave_pass@db:3306/leave_db
+      SECRET_KEY: replace-this-with-a-long-random-secret
+    command: sh -c "flask --app app init-db && gunicorn --bind 0.0.0.0:5000 --workers 2 app:app"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mysql_data:

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard · LeaveDesk{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">OVERVIEW</p>
+        <h1>Dashboard</h1>
+
+        <p class="muted">
+            {% if current_user.role == 'admin' %}
+                Review and manage employee leave requests.
+            {% else %}
+                Track your leave applications and their status.
+            {% endif %}
+        </p>
+    </div>
+
+    {% if current_user.role == 'employee' %}
+        <a class="button" href="{{ url_for('apply_leave') }}">
+            ＋ Apply for leave
+        </a>
+    {% endif %}
+</div>
+
+
+<div class="stats">
+
+    <div class="stat">
+        <span>Total requests</span>
+        <strong>{{ requests|length }}</strong>
+    </div>
+
+    <div class="stat">
+        <span>Pending</span>
+        <strong>
+            {{ requests|selectattr('status','equalto','Pending')|list|length }}
+        </strong>
+    </div>
+
+    <div class="stat">
+        <span>Approved</span>
+        <strong>
+            {{ requests|selectattr('status','equalto','Approved')|list|length }}
+        </strong>
+    </div>
+
+</div>
+
+
+<section class="panel">
+
+    <h2>
+        {% if current_user.role == 'admin' %}
+            All leave requests
+        {% else %}
+            My leave requests
+        {% endif %}
+    </h2>
+
+    {% if requests %}
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+
+                    {% if current_user.role == 'admin' %}
+                        <th>Employee</th>
+                    {% endif %}
+
+                    <th>Leave type</th>
+                    <th>Dates</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Admin note / Action</th>
+
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in requests %}
+
+                <tr>
+
+                    {% if current_user.role == 'admin' %}
+                    <td>
+                        {{ item.employee.name }}
+                        <small>{{ item.employee.email }}</small>
+                    </td>
+                    {% endif %}
+
+                    <td>{{ item.leave_type }}</td>
+
+                    <td>
+                        {{ item.start_date }}
+                        <small>to {{ item.end_date }}</small>
+                    </td>
+
+                    <td class="reason">{{ item.reason }}</td>
+
+                    <td>
+                        <span class="badge {{ item.status|lower }}">
+                            {{ item.status }}
+                        </span>
+                    </td>
+
+                    <td>
+
+                        {% if current_user.role == 'admin' and item.status == 'Pending' %}
+
+                        <form
+                            class="decision"
+                            method="POST"
+                            action="{{ url_for('decide_leave', leave_id=item.id, decision='approve') }}"
+                        >
+
+                            {{ decision_form.hidden_tag() }}
+
+                            <input
+                                class="input compact"
+                                name="comment"
+                                maxlength="500"
+                                placeholder="Optional comment"
+                            >
+
+                            <button class="button small" type="submit">
+                                Approve
+                            </button>
+
+                        </form>
+
+
+                        <form
+                            class="decision"
+                            method="POST"
+                            action="{{ url_for('decide_leave', leave_id=item.id, decision='reject') }}"
+                        >
+
+                            {{ decision_form.hidden_tag() }}
+
+                            <input
+                                class="input compact"
+                                name="comment"
+                                maxlength="500"
+                                placeholder="Optional comment"
+                            >
+
+                            <button class="button danger small" type="submit">
+                                Reject
+                            </button>
+
+                        </form>
+
+                        {% else %}
+
+                            {{ item.admin_comment or '—' }}
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty">
+        <h3>No leave requests yet</h3>
+        <p class="muted">
+            Requests will appear here when submitted.
+        </p>
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
