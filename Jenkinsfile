@@ -2,53 +2,48 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = 'employee-leave-management'
-        CONTAINER_NAME = 'leave-web'
+        PYTHON = 'C:\\Users\\shashwath R\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
         DOCKER = 'C:\\Users\\shashwath R\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
         COMPOSE = 'C:\\Users\\shashwath R\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe'
+        IMAGE_NAME = 'employee-leave-management'
     }
 
     stages {
         stage('Checkout') {
             steps {
-                echo 'Source code checked out from GitHub.'
+                echo 'Source code downloaded from GitHub.'
             }
         }
 
-        stage('Install dependencies') {
+        stage('Install Dependencies') {
             steps {
-                bat 'python -m venv .venv'
+                bat '"%PYTHON%" -m venv .venv'
+                bat '.venv\\Scripts\\python.exe -m pip install --upgrade pip'
                 bat '.venv\\Scripts\\python.exe -m pip install -r requirements.txt'
             }
         }
 
-        stage('Run tests') {
+        stage('Run Tests') {
             steps {
-                bat '.venv\\Scripts\\python.exe -m pytest -q'
+                bat '.venv\\Scripts\\python.exe -m pytest -v'
             }
         }
 
-        stage('Build Docker image') {
+        stage('Build Docker Image') {
             steps {
                 bat '"%DOCKER%" build -t %IMAGE_NAME%:%BUILD_NUMBER% .'
                 bat '"%DOCKER%" tag %IMAGE_NAME%:%BUILD_NUMBER% %IMAGE_NAME%:latest'
-            }
-        }
-
-        stage('Deploy') {
-            steps {
-                bat '"%COMPOSE%" up -d db'
-                bat '"%COMPOSE%" up -d --no-deps --build web'
             }
         }
     }
 
     post {
         success {
-            echo 'CI/CD pipeline completed successfully!'
+            echo 'SUCCESS: Dependencies installed, tests passed and Docker image built!'
         }
+
         failure {
-            echo 'Pipeline failed. Check the stage logs.'
+            echo 'FAILED: Check the Console Output for the error.'
         }
     }
 }
