@@ -35,11 +35,21 @@ pipeline {
                 bat '"%DOCKER%" tag %IMAGE_NAME%:%BUILD_NUMBER% %IMAGE_NAME%:latest'
             }
         }
+
+        stage('Deploy Application') {
+            steps {
+                echo 'Deploying the latest application using Docker Compose.'
+
+                bat '"%COMPOSE%" -p employee-leave-management up -d --build web'
+
+                bat '"%DOCKER%" ps'
+            }
+        }
     }
 
     post {
         success {
-            echo 'SUCCESS: Dependencies installed, tests passed and Docker image built!'
+            echo 'SUCCESS: Tests passed, Docker image built and application deployed!'
         }
 
         failure {
