@@ -97,7 +97,7 @@ class DecisionForm(FlaskForm):
     submit = SubmitField("Update request")
 
 
-def create_app():
+def create_app(test_config=None):
     app = Flask(__name__)
 
     app.config["SECRET_KEY"] = os.environ.get(
@@ -110,6 +110,10 @@ def create_app():
     )
 
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+# Apply custom configuration BEFORE initializing SQLAlchemy.
+    if test_config:
+        app.config.update(test_config)
 
     db.init_app(app)
     login_manager.init_app(app)
