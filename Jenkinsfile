@@ -1,5 +1,8 @@
 pipeline {
     agent any
+    triggers {
+    pollSCM('H/5 * * * *')
+    }
 
     environment {
         PYTHON = 'C:\\Users\\shashwath R\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
